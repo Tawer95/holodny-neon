@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ДЕМО МИНИ-ИГР — Холодный неон</title>
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  /* панель демо поверх игры — только для теста мини-игр */
+  #dbgBar{
+    position:fixed; top:4px; left:50%; transform:translateX(-50%); z-index:200;
+    display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+    background:#06101cf2; border:1px solid #5ef0d655; padding:6px 9px;
+    box-shadow:0 6px 20px #000a;
+  }
+  #dbgBar .dbg-lbl{ color:#7ff0dc; font:bold 10px/1.2 monospace; letter-spacing:1px; align-self:center; }
+  #dbgAns{ color:#bcd2e0; font:11px/1.4 monospace; max-width:360px; }
+</style>
+</head>
+<body>
+<div id="dbgBar">
+  <span class="dbg-lbl">ДЕМО МИНИ-ИГР:</span>
+  <button class="fbtn" data-pz="d_lock">Замок</button>
+  <button class="fbtn" data-pz="h_wires">Проводки</button>
+  <button class="fbtn" data-pz="h_globe">Глобус</button>
+  <button class="fbtn" data-pz="a_cipher">Шифр</button>
+  <button class="fbtn" id="dbgAnsBtn">Подсказка-ответ</button>
+  <span id="dbgAns"></span>
+</div>
+
+<div class="app">
+
+  <header class="pane">
+    <div class="cut"></div>
+    <div class="body">
+      <div class="logo">ХОЛОДНЫЙ <i>НЕОН</i></div>
+      <div class="hdr-loc" id="hdrLoc">ДЕМО · МИНИ-ИГРЫ</div>
+      <div class="hdr-time" id="hdrTime">—</div>
+    </div>
+  </header>
+
+  <div class="left-col">
+    <section class="pane text-pane">
+      <div class="cut"></div>
+      <div class="body">
+        <div class="pane-title"><span>ОПИСАНИЕ</span><span class="r" id="nodeTag"></span></div>
+        <div class="text-scroll anim" id="textBox"></div>
+      </div>
+    </section>
+    <section class="pane choice-pane">
+      <div class="cut"></div>
+      <div class="body">
+        <div class="pane-title"><span>ВАРИАНТЫ ДЕЙСТВИЙ</span><span class="r">КЛАВИШИ 1–9</span></div>
+        <div class="choice-list" id="choiceBox"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="right-col">
+    <section class="pane scene-pane">
+      <div class="cut"></div>
+      <div class="body">
+        <div class="scene-wrap" id="sceneWrap">
+          <svg id="sceneSvg" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="scene-cap" id="sceneCap"></div>
+        </div>
+      </div>
+    </section>
+    <section class="pane stats-pane">
+      <div class="cut"></div>
+      <div class="body">
+        <div class="pane-title"><span>ПАРАМЕТРЫ</span><span class="r">КОРВИН М.</span></div>
+        <div class="stats-scroll">
+          <div class="stat-row" id="srCr"><span class="k">Кредиты</span><span class="dots"></span><span class="v cr" id="vCr">0</span></div>
+          <div class="stat-row" id="srHp"><span class="k">Здоровье</span><span class="dots"></span><span class="v" id="vHp">100</span></div>
+          <div class="stat-row" id="srCl"><span class="k">Улики</span><span class="dots"></span><span class="v cl" id="vCl">0</span></div>
+          <div class="stat-row" id="srMm" style="display:none"><span class="k">Память</span><span class="dots"></span><span class="v mm" id="vMm">0/4</span></div>
+          <div class="inv-title">Снаряжение</div>
+          <div id="invBox"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="pane">
+    <div class="cut"></div>
+    <div class="body">
+      <span class="fver">ДЕМО · стрелки + Enter</span>
+      <button class="fbtn" id="btnAnim">Текст: плавно</button>
+      <button class="fbtn" id="btnTheme">Фон</button>
+      <button class="fbtn" id="btnSound">Звук: вкл</button>
+      <button class="fbtn" id="btnCode">Код сохранения</button>
+      <button class="fbtn" id="btnRestart">Заново [R]</button>
+      <button class="fbtn exit" id="btnExit">Выход</button>
+    </div>
+  </footer>
+
+</div>
+
+<!-- стартовый экран (демо его сразу прячет) -->
+<div class="overlay hidden" id="ovStart">
+  <div class="pane ov-pane"><div class="cut"></div><div class="body">
+    <div class="ov-title">ДЕМО</div>
+    <button class="bigbtn" id="btnStart">Закрыть</button>
+    <button class="linklike" id="btnLoadFromStart">код</button>
+  </div></div>
+</div>
+<div class="overlay hidden" id="ovCode">
+  <div class="pane ov-pane"><div class="cut"></div><div class="body">
+    <div class="codebox">
+      <textarea id="codeOut" readonly onclick="this.select()"></textarea>
+      <input id="codeIn" type="text">
+      <div class="ov-err" id="codeErr"></div>
+    </div>
+    <div class="ov-row">
+      <button class="fbtn" id="btnCodeLoad">Загрузить</button>
+      <button class="fbtn" id="btnCodeClose">Закрыть</button>
+    </div>
+  </div></div>
+</div>
+
+<script src="js/art.js"></script>
+<script src="js/state.js"></script>
+<script src="js/nodes/01-prologue.js"></script>
+<script src="js/nodes/02-helios.js"></script>
+<script src="js/nodes/03-bar.js"></script>
+<script src="js/nodes/04-docks.js"></script>
+<script src="js/nodes/05-finale.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/music.js"></script>
+
+<script>
+/* демо-режим: прыжок в любую мини-игру без прохождения квеста */
+(function(){
+  $('#ovStart').classList.add('hidden');
+  const HINTS = {
+    d_lock:  'ЗАМОК (взлом по слуху): встань на штифт, ПРОБЕЛ — прислушайся. «ЗАКУШЕН · X» = поставь глубину по X (ЕДВА=в пол, В МЕРУ, ТУГО, ДО ЗВОНА=до упора), Enter. Сажается только закушенный. Решение: 3-й штифт=ТУГО(2)→Enter; 1-й=ДО ЗВОНА(3)→Enter; 4-й=В МЕРУ(1)→Enter; 2-й=ЕДВА(0)→Enter.',
+    h_wires: 'ПРОВОДА (тестер): ПРОБЕЛ прозванивает жилу. Режь СИНЮЮ (РЕЛЕ, Enter) — красная и зелёная обесточатся; затем режь их в любом порядке (Enter). Жёлтую (ОБЩИЙ) и фиолет (ПУСТЫШКА) не трогать. Живую/реле-первым обойти нельзя.',
+    h_globe: 'ГЛОБУС (сонар): ←→ до «СЕКТОР 4»; ↑↓ до «КОЛЬЦО 3»; ПРОБЕЛ-фаза до «ДЕНЬ». Колония разгорается у цели, сонар-бар полнеет; на точке — Enter.',
+    a_cipher:'ШИФР (сейф-диск, код 214): ←→ крути. 2 — направо; 1 — налево, прокрутив полный круг (индикатор «ОБОРОТ СДЕЛАН»); 4 — направо с оборотом. Enter ловит цифру; стрелка показывает нужную руку. (В игре датапад открыт после разговора с Артуром.)'
+  };
+  const ansEl = $('#dbgAns');
+  let curHint = '';
+  document.querySelectorAll('#dbgBar [data-pz]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      $('#ovCode').classList.add('hidden');
+      S = freshState();
+      render(b.dataset.pz);
+      curHint = HINTS[b.dataset.pz];
+      if(ansEl.classList.contains('show')) ansEl.textContent = curHint;
+    });
+  });
+  $('#dbgAnsBtn').addEventListener('click', ()=>{
+    ansEl.classList.toggle('show');
+    ansEl.textContent = ansEl.classList.contains('show') ? (curHint || 'сначала выбери игру') : '';
+  });
+})();
+</script>
+</body>
+</html>

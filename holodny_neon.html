@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ХОЛОДНЫЙ НЕОН — текстовый квест</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="pane">
+    <div class="cut"></div>
+    <div class="body">
+      <div class="logo">ХОЛОДНЫЙ <i>НЕОН</i></div>
+      <div class="hdr-loc" id="hdrLoc">СТАНЦИЯ «ЭРЕБУС»</div>
+      <div class="hdr-time" id="hdrTime">—</div>
+    </div>
+  </header>
+
+  <div class="left-col">
+    <section class="pane text-pane">
+      <div class="cut"></div>
+      <div class="body">
+        <div class="pane-title"><span>ОПИСАНИЕ</span><span class="r" id="nodeTag"></span></div>
+        <div class="text-scroll anim" id="textBox"></div>
+      </div>
+    </section>
+    <section class="pane choice-pane">
+      <div class="cut"></div>
+      <div class="body">
+        <div class="pane-title"><span>ВАРИАНТЫ ДЕЙСТВИЙ</span><span class="r">КЛАВИШИ 1–9</span></div>
+        <div class="choice-list" id="choiceBox"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="right-col">
+    <section class="pane scene-pane">
+      <div class="cut"></div>
+      <div class="body">
+        <div class="scene-wrap" id="sceneWrap">
+          <svg id="sceneSvg" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="scene-cap" id="sceneCap"></div>
+        </div>
+      </div>
+    </section>
+    <section class="pane stats-pane">
+      <div class="cut"></div>
+      <div class="body">
+        <div class="pane-title"><span>ПАРАМЕТРЫ</span><span class="r">КОРВИН М.</span></div>
+        <div class="stats-scroll">
+          <div class="stat-row" id="srCr"><span class="k">Кредиты</span><span class="dots"></span><span class="v cr" id="vCr">0</span></div>
+          <div class="stat-row" id="srHp"><span class="k">Здоровье</span><span class="dots"></span><span class="v" id="vHp">100</span></div>
+          <div class="stat-row" id="srCl"><span class="k">Улики</span><span class="dots"></span><span class="v cl" id="vCl">0</span></div>
+          <div class="stat-row" id="srMm" style="display:none"><span class="k">Память</span><span class="dots"></span><span class="v mm" id="vMm">0/4</span></div>
+          <div class="inv-title">Снаряжение</div>
+          <div id="invBox"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="pane">
+    <div class="cut"></div>
+    <div class="body">
+      <span class="fver">v1.0 · ЯРУС 9</span>
+      <button class="fbtn" id="btnAnim">Текст: плавно</button>
+      <button class="fbtn" id="btnTheme">Фон</button>
+      <button class="fbtn" id="btnSound">Звук: вкл</button>
+      <button class="fbtn" id="btnCode">Код сохранения</button>
+      <button class="fbtn" id="btnRestart">Заново [R]</button>
+      <button class="fbtn exit" id="btnExit">Выход</button>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ======== стартовый экран ======== -->
+<div class="overlay" id="ovStart">
+  <div class="pane ov-pane">
+    <div class="cut"></div>
+    <div class="body">
+      <div class="ov-title">ХОЛОДНЫЙ <i>НЕОН</i></div>
+      <div class="ov-sub">текстовый квест · нуар · станция «Эребус»</div>
+      <p class="ov-desc">
+        3316 год. Война с доминаторами кончилась, а счета — нет.
+        Вы — <b>Макс Корвин</b>, частный детектив на орбитальной станции «Эребус».
+        Сегодня к вам придёт клиентка. С этого всё и начнётся.
+      </p>
+      <p class="ov-desc" style="margin-top:6px">
+        Одна ночь. Шесть концовок. Внимательно читайте — станция не прощает невнимательных.
+      </p>
+      <div class="ov-keys">
+        <kbd>1</kbd>–<kbd>9</kbd> выбор варианта &nbsp;·&nbsp; <kbd>R</kbd> начать заново &nbsp;·&nbsp; мышь/тап — тоже работает
+      </div>
+      <button class="bigbtn" id="btnStart">Начать смену</button>
+      <button class="linklike" id="btnLoadFromStart">У меня есть код сохранения</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== код сохранения ======== -->
+<div class="overlay hidden" id="ovCode">
+  <div class="pane ov-pane">
+    <div class="cut"></div>
+    <div class="body">
+      <div class="ov-sub" style="font-size:12px; letter-spacing:4px;">КОД СОХРАНЕНИЯ</div>
+      <div class="codebox">
+        <div class="ov-note" style="text-align:left">Ваш текущий код — скопируйте и сохраните где-нибудь:</div>
+        <textarea id="codeOut" readonly onclick="this.select()"></textarea>
+        <div class="ov-note" style="text-align:left; margin-top:14px">Вставьте код, чтобы продолжить с того же места:</div>
+        <input id="codeIn" type="text" placeholder="вставьте код сюда…">
+        <div class="ov-err" id="codeErr"></div>
+      </div>
+      <div class="ov-row">
+        <button class="fbtn" id="btnCodeLoad">Загрузить</button>
+        <button class="fbtn" id="btnCodeClose">Закрыть</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/art.js"></script>
+<script src="js/state.js"></script>
+<script src="js/nodes/01-prologue.js"></script>
+<script src="js/nodes/02-helios.js"></script>
+<script src="js/nodes/03-bar.js"></script>
+<script src="js/nodes/04-docks.js"></script>
+<script src="js/nodes/05-finale.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/music.js"></script>
+</body>
+</html>

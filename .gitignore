@@ -1,0 +1,14 @@
+# рабочие бэкапы (создаются /branch при отсутствии git)
+holodny_neon.bak.html
+.backup-*/
+
+# локальные настройки Claude Code (машинно-зависимые permissions)
+.claude/settings.local.json
+
+# OS / редакторы
+.DS_Store
+*.swp
+*~
+
+# выгруженные превью сцен (регенерируются tools/render-*.mjs)
+art-preview/
